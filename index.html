@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Nexum IoT · Panel Industrial A0</title>
+  <style>
+    :root{--bg:#06080f;--line:rgba(255,255,255,.08);--txt:#eaf0ff;--mut:#9bb0d6;--ok:#39ff8b;--bad:#ff496a;--warn:#ffcf5a;--shadow:0 20px 50px rgba(0,0,0,.45);--radius:18px;}
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:
+      radial-gradient(1200px 700px at 20% -10%, rgba(62,109,255,.20), transparent 55%),
+      radial-gradient(900px 600px at 120% 10%, rgba(57,255,139,.12), transparent 55%),
+      radial-gradient(900px 700px at 40% 120%, rgba(255,73,106,.10), transparent 55%),var(--bg);
+      color:var(--txt);padding:16px 16px 22px;}
+    .wrap{max-width:520px;margin:0 auto;}
+    header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+    .brand{display:flex;flex-direction:column;gap:6px;}
+    .title{font-size:18px;letter-spacing:.3px;font-weight:900;line-height:1.15;}
+    .subtitle{font-size:12px;color:var(--mut);line-height:1.25;}
+    .statusPill{min-width:130px;text-align:right;padding:10px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);box-shadow:0 10px 30px rgba(0,0,0,.25);}
+    .statusPill .k{font-size:11px;color:var(--mut);display:block}
+    .statusPill .v{font-size:13px;font-weight:900;margin-top:2px}
+    .v.ok{color:var(--ok)} .v.bad{color:var(--bad)} .v.neu{color:var(--warn)}
+    .panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));box-shadow:var(--shadow);overflow:hidden;}
+    .panelTop{padding:14px 14px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0));}
+    .hint{font-size:12px;color:var(--mut);line-height:1.25;}
+    .btnRow{display:flex;gap:10px;align-items:center;}
+    .miniBtn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);padding:10px 12px;border-radius:12px;font-weight:900;font-size:12px;cursor:pointer;}
+    .miniBtn:active{transform:translateY(1px)} .miniBtn:hover{background:rgba(255,255,255,.06)}
+    .grid{padding:14px;display:grid;grid-template-columns:1fr;gap:12px;}
+    .card{border:1px solid var(--line);background:linear-gradient(180deg, rgba(11,16,32,.92), rgba(11,16,32,.72));border-radius:16px;padding:12px;}
+    .cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+    .tag{display:flex;align-items:center;gap:10px;font-weight:950;letter-spacing:.4px;}
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--warn);box-shadow:0 0 0 4px rgba(255,207,90,.12);}
+    .feed{font-size:11px;color:var(--mut);word-break:break-all;text-align:right;}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .bigBtn{appearance:none;border:1px solid var(--line);border-radius:14px;padding:14px 12px;background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      color:var(--txt);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:950;letter-spacing:.3px;font-size:16px;}
+    .bigBtn:active{transform:translateY(1px)} .bigBtn:hover{background:rgba(255,255,255,.06)}
+    .bigBtn.on{border-color:rgba(57,255,139,.35);background:linear-gradient(180deg, rgba(57,255,139,.16), rgba(255,255,255,.02));}
+    .bigBtn.off{border-color:rgba(255,73,106,.35);background:linear-gradient(180deg, rgba(255,73,106,.14), rgba(255,255,255,.02));}
+    .ico{font-size:18px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));}
+    .log{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22);padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:rgba(234,240,255,.86);max-height:160px;overflow:auto;white-space:pre-wrap;}
+    .foot{margin-top:10px;color:var(--mut);font-size:11px;text-align:center;line-height:1.35;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="title">Nexum IoT · PLACA A0</div>
+        <div class="subtitle">Panel industrial móvil — 4 comandos (1/0) vía Nexum5</div>
+      </div>
+      <div class="statusPill" id="pill">
+        <span class="k">Conexión</span>
+        <span class="v neu" id="conn">LISTO</span>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panelTop">
+        <div class="hint"><b>Control directo:</b> ON envía <b style="color:var(--ok)">1</b> · OFF envía <b style="color:var(--bad)">0</b></div>
+        <div class="btnRow">
+          <button class="miniBtn" id="btnDiag">Diagnóstico</button>
+          <button class="miniBtn" id="btnPing">Ping</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <div class="log" id="log">Log listo. Esperando órdenes…</div>
+    <div class="foot">Seguridad: el panel solo ve el <b>token</b>. La AIO Key vive protegida en el Worker.</div>
+  </div>
+
+<script>
+const PROXY_BASE = "https://nexum5.ingvictor1.workers.dev";
+const TOKEN = "nexum2026";
+
+const COMMANDS = [
+  { label: "LED ROJO",  feed: "a0-led-rojo",  icon:"🟥" },
+  { label: "LED VERDE", feed: "a0-led-verde", icon:"🟩" },
+  { label: "LED AZUL",  feed: "a0-led-azul",  icon:"🟦" },
+  { label: "LED D4",    feed: "a0-led-d4",    icon:"⬜" }
+];
+
+const $ = (s)=>document.querySelector(s);
+const logEl = $("#log");
+const connEl = $("#conn");
+const pillEl = $("#pill");
+
+function now(){ const d=new Date(); return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+function log(msg, kind="info"){
+  const p = kind==="ok"?"✅": kind==="bad"?"🛑":"ℹ️";
+  logEl.textContent = `[${now()}] ${p} ${msg}\n` + logEl.textContent;
+}
+function setConn(state, text){
+  connEl.textContent = text;
+  connEl.className = "v " + (state==="ok"?"ok": state==="bad"?"bad":"neu");
+  pillEl.style.borderColor =
+    state==="ok" ? "rgba(57,255,139,.35)" :
+    state==="bad" ? "rgba(255,73,106,.35)" :
+    "rgba(255,207,90,.35)";
+}
+function isTrue(v){ return v===true || v==="true" || v==="verdadero" || v==="VERDADERO"; }
+
+async function fetchJson(url){
+  const r = await fetch(url, {method:"GET"});
+  const text = await r.text();
+  let json=null; try{ json=JSON.parse(text); }catch(e){}
+  return { httpOk:r.ok, status:r.status, text, json };
+}
+
+async function apiDiag(){
+  return fetchJson(`${PROXY_BASE}/api/diag?token=${encodeURIComponent(TOKEN)}`);
+}
+
+// ✅ CORRECCIÓN: el proxy pide "valor", no "value"
+async function apiSet(feed, valor){
+  return fetchJson(`${PROXY_BASE}/api/set?feed=${encodeURIComponent(feed)}&valor=${encodeURIComponent(valor)}&token=${encodeURIComponent(TOKEN)}`);
+}
+
+async function apiGet(feed){
+  return fetchJson(`${PROXY_BASE}/api/get?feed=${encodeURIComponent(feed)}&token=${encodeURIComponent(TOKEN)}`);
+}
+
+function card(cmd){
+  const el=document.createElement("div");
+  el.className="card";
+  el.innerHTML=`
+    <div class="cardHead">
+      <div class="tag"><span class="dot"></span><span>${cmd.label}</span></div>
+      <div class="feed">${cmd.feed}</div>
+    </div>
+    <div class="controls">
+      <button class="bigBtn on"  data-feed="${cmd.feed}" data-valor="1"><span class="ico">${cmd.icon}</span><span>ON (1)</span></button>
+      <button class="bigBtn off" data-feed="${cmd.feed}" data-valor="0"><span class="ico">⬛</span><span>OFF (0)</span></button>
+    </div>`;
+  return el;
+}
+
+function render(){
+  const grid=$("#grid"); grid.innerHTML="";
+  COMMANDS.forEach(c=>grid.appendChild(card(c)));
+
+  grid.addEventListener("click", async (ev)=>{
+    const btn = ev.target.closest("button[data-feed]");
+    if(!btn) return;
+
+    const feed = btn.dataset.feed;
+    const valor = btn.dataset.valor;
+
+    btn.disabled=true;
+    const old=btn.innerHTML;
+    btn.innerHTML = valor==="1" ? "<span>ENVIANDO ON…</span>" : "<span>ENVIANDO OFF…</span>";
+
+    setConn("neu","ENVIANDO…");
+    const res = await apiSet(feed, valor);
+
+    const ok = res.httpOk && res.json && isTrue(res.json.ok);
+    if(ok){
+      setConn("ok","OK");
+      log(`SET ${feed}=${valor} OK`, "ok");
+      btn.style.outline="2px solid rgba(57,255,139,.55)";
+      setTimeout(()=>btn.style.outline="none",250);
+    }else{
+      setConn("bad","ERROR");
+      log(`SET ${feed}=${valor} FALLÓ | status ${res.status} | ${res.text}`, "bad");
+      btn.style.outline="2px solid rgba(255,73,106,.55)";
+      setTimeout(()=>btn.style.outline="none",700);
+    }
+
+    btn.innerHTML=old;
+    btn.disabled=false;
+  });
+}
+
+async function doDiag(){
+  setConn("neu","DIAG…");
+  const res = await apiDiag();
+  const ok = res.httpOk && res.json && isTrue(res.json.ok);
+  if(ok){ setConn("ok","OK"); log(`DIAG OK | ${JSON.stringify(res.json)}`, "ok"); }
+  else{ setConn("bad","ERROR"); log(`DIAG FALLÓ | status ${res.status} | ${res.text}`, "bad"); }
+}
+
+async function doPing(){
+  setConn("neu","PING…");
+  let okCount=0;
+  for(const c of COMMANDS){
+    const res = await apiGet(c.feed);
+    const ok = res.httpOk && res.json && isTrue(res.json.ok);
+    if(ok){
+      okCount++;
+      const v = (res.json.valor ?? res.json.value ?? null);
+      log(`GET ${c.feed} => ${v}`, "ok");
+    }else{
+      log(`GET ${c.feed} FALLÓ | status ${res.status} | ${res.text}`, "bad");
+    }
+  }
+  if(okCount===COMMANDS.length) setConn("ok","OK");
+  else setConn("bad",`OK ${okCount}/${COMMANDS.length}`);
+}
+
+render();
+log("Panel cargado. Listo para comandar la PLACA A0 vía Nexum5.");
+$("#btnDiag").addEventListener("click", doDiag);
+$("#btnPing").addEventListener("click", doPing);
+</script>
+</body>
+</html>
